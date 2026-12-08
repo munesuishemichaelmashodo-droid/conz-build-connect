@@ -15,8 +15,13 @@
 >   direct payment once (`direct_payment_confirmations`). App side is PR #147. Evidence: `docs/payments/DIRECT-PAY-LAUNCH-2026-11-25.md`.
 > - **0129 and 0172 are LIVE** (26/11, recorded `20261103110000` / `20261124120000`): no $500 ceiling; super-admin launch-switch setter; large-job alert ≥ $1,000.
 > - **0170 is LIVE** (26/11, recorded `20261124100000`): `driver_public_profiles` = verified drivers + own row + admins.
-> - **Release closure 27/11:** 14 open PRs (#152-#166), merge order, migration checklist 0182->0194 (0183/0189/0192 via SQL editor),
->   payment test plan and launch checklist: `docs/release/RELEASE-CLOSURE-2026-11-27.md`. None merged or applied yet.
+> - **Release closure DONE (state 08/12/2026):** PRs #152-#167 merged except **#162 (on hold until Paynow replies; merging it stops new
+>   Paynow top-ups)**. **0181-0189 and 0191-0195 are LIVE and recorded** (`20261126130000` ... `20261127160000`). **0190 is on hold** with #162.
+>   Rolled-back production test 08/12: 38/38 PASS (offers, accept, busy driver, 7% of $400 = $28 charged once, compliance badge, incident case
+>   + appeal, evidence view, closure refund, referral, visitor/stranger access); it advanced `incident_case_seq` by one (the first real case
+>   reference skips a number). Payment review: `docs/security/PAYMENT-SECURITY-REVIEW-2026-12-08.md` (no critical/high; M1 = block top-ups
+>   during an open closure). Still open: 0072-0108 history repair (owner, SQL editor), three duplicate profile policies, backup secrets
+>   `PROD_DATABASE_URL`/`BACKUP_PASSPHRASE`, second owner's authenticator then the switch. Checklist: `docs/release/RELEASE-CLOSURE-2026-11-27.md`.
 > - **0178, 0179, 0180 are LIVE** (26/11, recorded `20261126100000/110000/120000`; app PR #148, 0180 is the follow-up fix): safety report categories, agreement payment
 >   terms, deposit/balance/full payment stages (statements only, never proof). Wallet has no withdrawals. Report: `docs/release/MVP-FINALISATION-2026-11-26.md`.
 >   Null-safety: `uid in (customer_id, driver_id)` is NULL when driver_id is null; wrap party checks in `coalesce(..., false)`.
