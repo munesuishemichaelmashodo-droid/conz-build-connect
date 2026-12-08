@@ -1,4 +1,4 @@
-# Migration status and disposition, 24/11/2026
+# Migration status and disposition, 24/11/2026 (updated 08/12/2026)
 
 Live latest: `20261111120000` (0169). Checked read-only against production on 24/11/2026.
 
@@ -47,7 +47,31 @@ live, so a push would apply them. Apply migrations one at a time in the SQL edit
 | 0180 `payment_plan_null_safe_party_check` | `job_payment_plan` / `direct_payment_stage_row`: party check made null-safe. Found by a rolled-back production probe right after 0179: for a job with no driver, any signed-in user could read its payment plan (price only) | Yes (fix for 0179) | **LIVE**, applied 26/11 and recorded `20261126120000` (md5 `2d8be659…`). Live probe after: stranger refused (42501) on both jobs, customer still reads. Undo: `supabase/rollbacks/20261126120000_0180_rollback.sql`. Tested: pgTAP 1130 (36/36), full suite 2,191/2,191 |
 | 0182 `rating_privacy_and_aggregates` | Rating rows readable only by the two parties and admins (`ratings`, `customer_ratings`); average triggers run as owner so averages actually update (they stayed 0 before); one-off recompute | Yes (Stage 1, security) | **LIVE** (applied 27/11/2026 via execute_sql, recorded `20261126140000`; trigger md5 `8aeaff41`/`131ef538` = git). No DROP, no DELETE (ALTER POLICY); safe through `execute_sql`. Before (prod 26/11): both SELECT policies `USING (true)`, both aggregate triggers SECURITY INVOKER, 0 rating rows. Undo: `supabase/rollbacks/20261126140000_0182_rollback.sql`. Tested: pgTAP 1160 (22; 12 failed before the fix), full suite 2,229/2,229 |
 | 0183 `booking_journeys` | The customer first chooses **Transport only** or **Materials and transport** (always shown). Transport only: `jobs.job_kind` (transport_only / collect_and_deliver = customer-arranged collection), load description required, load details, truck needed, preferred time, shop or collection place name / contact / order reference (customer-typed; Con Z has no supplier accounts); never a catalogue material, material quote or supply location. Priced by the transport engine when `transport_pricing_enabled` is on (`pricing_basis = transport_only`), otherwise posted as a request with the customer's own $1-$100,000 offer and no guide range (`pricing_basis = transport_request`, constraint widened). Materials and transport is the existing order, unchanged (`job_kind` null; clients cannot post a transport-priced job without a booking type). Server validation (`tg_validate_job_kind`); unselected drivers see the collection point as an area, no contact or reference, contact-redacted free text (`mask_job_for_driver`, `find_next_loads_for_driver`) | Yes (Stage 2, revised 27/11) | **LIVE** (applied 28/11/2026 via execute_sql, recorded `20261126150000`; md5 tg_validate_job_kind `a53f5707`, mask_job_for_driver `fd957cb0`, find_next_loads_for_driver `415513f4` = applied text). No DELETE; one DROP = `jobs_pricing_basis_check` replaced in the same ALTER (allowlisted) - run in the SQL editor (the MCP hangs on DROP). Before (prod 26/11): `mask_job_for_driver` md5 `e19cfdf7…` (whitespace-stripped prosrc), `find_next_loads_for_driver` md5 `a77c22b7…` (= undo script). Undo: `supabase/rollbacks/20261126150000_0183_rollback.sql` (keeps the wider constraint and the masking). Tested: pgTAP 1170 (28) + 1171 (44: request journey end to end, switch on/off, manipulated rows) + 950 (18) |
-| 0184 `security_trust_controls` | Dispute investigate / reject only through audited functions (`admin_mark_dispute_investigating`, `admin_reject_dispute`: reason, resolved_by, both parties notified); client UPDATE/DELETE on `disputes` revoked; leftover `disputes`/`chat_flags` grants revoked; `admin_trust_signals()` read-only review list (shared phone, customer/driver same phone, repeated pair 30 days, reused payment reference, flagged referral), logged | Yes (Stage 3) | **NOT applied.** No DROP, no DELETE. Apply after the app from the same PR is deployed (the app falls back while the functions are missing). Recovery (forward-safe, keeps the closed grants): `supabase/rollbacks/20261126160000_0184_rollback.sql`. Tested: pgTAP 1180 (28) |
+| 0184 `security_trust_controls` | Dispute investigate / reject only through audited functions (`admin_mark_dispute_investigating`, `admin_reject_dispute`: reason, resolved_by, both parties notified); client UPDATE/DELETE on `disputes` revoked; leftover `disputes`/`chat_flags` grants revoked; `admin_trust_signals()` read-only review list (shared phone, customer/driver same phone, repeated pair 30 days, reused payment reference, flagged referral), logged | Yes (Stage 3) | **LIVE** (recorded `20261126160000`; see the 08/12 table below). Original note: not applied at writing. No DROP, no DELETE. Apply after the app from the same PR is deployed (the app falls back while the functions are missing). Recovery (forward-safe, keeps the closed grants): `supabase/rollbacks/20261126160000_0184_rollback.sql`. Tested: pgTAP 1180 (28) |
+
+## 08/12/2026: release closure state (read from `schema_migrations` on 08/12)
+
+| Migration | Recorded version | State |
+| --- | --- | --- |
+| 0181 `referrals_non_cash` | `20261126130000` | LIVE |
+| 0182 `rating_privacy_and_aggregates` | `20261126140000` | LIVE |
+| 0183 `booking_journeys` | `20261126150000` | LIVE |
+| 0184 `security_trust_controls` | `20261126160000` | LIVE |
+| 0185 `referral_dashboard` | `20261126170000` | LIVE |
+| 0186 `agreement_snapshot_and_audit` | `20261126180000` | LIVE |
+| 0187 `job_evidence_workflow` | `20261126190000` | LIVE |
+| 0188 `direct_payment_reconciliation` | `20261126200000` | LIVE |
+| 0189 `promo_first_completed_job` | `20261127100000` | LIVE |
+| 0190 | — | **ON HOLD** with PR #162 until Paynow replies; do not apply |
+| 0191 `driver_vehicle_compliance` | `20261127120000` | LIVE |
+| 0192 `incident_cases` | `20261127130000` | LIVE |
+| 0193 `job_evidence_vault` | `20261127140000` | LIVE |
+| 0194 `account_closure_credit_refund` | `20261127150000` | LIVE |
+| 0195 `dispatch_eligibility_busy_drivers` | `20261127160000` | LIVE |
+
+Each was applied after its PR deployed, with function fingerprints checked against git; undo scripts in `supabase/rollbacks/`.
+Rolled-back production test 08/12: 38/38 PASS (`CLAUDE.md` "Current state"). The 0072-0108 history repair is still pending, so
+`supabase db push` stays forbidden.
 
 "Parked" files stay in git because the pgTAP suite builds them; they must not be applied to production while parked.
 Retired: Payonify 0167/0168 were never on `main` (see `docs/payments/archive/`).
