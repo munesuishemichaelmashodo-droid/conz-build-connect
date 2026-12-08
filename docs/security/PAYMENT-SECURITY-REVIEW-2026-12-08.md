@@ -56,6 +56,15 @@ super admin's own action or a Paynow-signed message.
 - The "10 unfinished top-ups per hour" cap is a count then insert, so parallel calls can pass it slightly. Rate limiting only;
   no money effect.
 
-## Next steps
-M1 and L1-L3 fit one migration + a small app change; each needs the owner's go before merge and apply (no DROP needed).
-L4 waits for the Paynow reply that #162 is also waiting for.
+## Fixes (08/12, branch `security/closure-topup-guard`, migration 0196, NOT applied yet)
+
+| Finding | Fix | Test |
+| --- | --- | --- |
+| Bug found while fixing (worse than M1): `account_deletion_blockers()` counted every `paid` payment as in progress, and a credited Paynow top-up stays `paid`, so any driver who had ever topped up through Paynow could never ask for the closure refund or delete the account | `paid` blocks only job payments; a paid top-up is finished. The 0171/0173 clauses are kept and run only when their tables exist | pgTAP 1290 #1-4; 1280 now funds its drivers through real Paynow top-ups |
+| M1 | Trigger refuses new Paynow top-ups and manual top-up requests while a closure is open; refund refused if the balance is above the amount at request time | 1290 #5-8, #22 |
+| L1 | Refund refused when the balance is above the credit bought through top-ups (`purchased_credit_total`: paid Paynow + approved manual top-ups - earlier closure refunds); the super admin removes other credit with a recorded adjustment first | 1290 #19-21 |
+| L2 | Column grants: only super admins (via the logged `admin_account_closure_details`) read `refund_destination` | 1290 #9-15 |
+| L3 | `revoke select` from anon on `wallets`, `wallet_transactions` | 1290 #23-24 |
+| L4 | Privacy page now says Paynow receives the amount, a reference and the sign-in email for its receipt; `authemail` kept until Paynow confirms it is optional | wording |
+
+Undo: `supabase/rollbacks/20261208100000_0196_rollback.sql` (no DROP; restores the exact pre-0196 production bodies).

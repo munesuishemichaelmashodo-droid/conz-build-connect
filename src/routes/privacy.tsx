@@ -108,7 +108,7 @@ function PrivacyPage() {
               </li>
               <li>
                 <b>Service providers</b> — Supabase (database, file storage and sign-in), Vercel
-                (website hosting), Paynow (Commission Credit top-ups), Google (Google sign-in and
+                (website hosting), Paynow (Commission Credit top-ups: the amount, a payment reference and your sign-in email address for Paynow's receipt), Google (Google sign-in and
                 push notifications), Africa's Talking (text messages), and map and route services
                 (OpenStreetMap-based maps, CARTO map tiles, OSRM routing, Nominatim and LocationIQ
                 address search). A text-writing AI service (Lovable AI gateway) may be sent the material,

@@ -6,8 +6,15 @@ select plan(24);
 
 select tests.as_owner();
 update public.system_settings set value = '100000'::jsonb where key = 'max_wallet_balance';
-select set_config('t.drv',   tests.create_driver('ac_driver', 35)::text, true);
-select set_config('t.other', tests.create_driver('ac_other', 10)::text, true);
+select set_config('t.drv',   tests.create_driver('ac_driver', 0)::text, true);
+select set_config('t.other', tests.create_driver('ac_other', 0)::text, true);
+-- (0196) the credit is bought through real Paynow top-ups, so the refund checks see it as purchased credit
+with p as (
+  insert into public.payments (user_id, type, amount, currency, method, status)
+  values (current_setting('t.drv')::uuid, 'topup', 35, 'USD', 'paynow', 'initiated'),
+         (current_setting('t.other')::uuid, 'topup', 10, 'USD', 'paynow', 'initiated')
+  returning id)
+select public.credit_wallet_from_payment(id) from p;
 select set_config('t.cust',  tests.create_user('ac_cust')::text, true);
 select set_config('t.admin', tests.create_user('ac_admin', array['admin'])::text, true);
 select set_config('t.super', tests.create_user('ac_super', array['super_admin','admin'])::text, true);
