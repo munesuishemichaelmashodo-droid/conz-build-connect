@@ -68,7 +68,7 @@ live, so a push would apply them. Apply migrations one at a time in the SQL edit
 | 0193 `job_evidence_vault` | `20261127140000` | LIVE |
 | 0194 `account_closure_credit_refund` | `20261127150000` | LIVE |
 | 0195 `dispatch_eligibility_busy_drivers` | `20261127160000` | LIVE |
-| 0196 `closure_topup_guard` | `20261208100000` | **NOT applied.** Payment review fixes + the paid-top-up deletion-blocker bug. No DROP, no DELETE; `execute_sql` is fine. Apply after its PR deploys. Undo `rollbacks/20261208100000_0196_rollback.sql`. **0171 and 0173 still carry the old `account_deletion_blockers`: if either is applied after 0196, re-run 0196's definition of that function afterwards.** |
+| 0196 `closure_topup_guard` | `20261208100000` | **LIVE** (08/12, after PR #169 deployed; applied via `execute_sql`, comment lines stripped). Fingerprints = tested build: account_deletion_blockers `65c33620` (before `2da2f549`), admin_record_closure_refund `82237cde` (before `2125dbeb`), tg_block_topup_during_closure `b46b766d`, purchased_credit_total `bab09e23`, admin_account_closure_details `4e05c3af`; reconciliation OK; rolled-back probe 9/9 PASS. Undo `rollbacks/20261208100000_0196_rollback.sql`. **0171 and 0173 still carry the old `account_deletion_blockers`: if either is applied after 0196, re-run 0196's definition of that function afterwards.** |
 
 Each was applied after its PR deployed, with function fingerprints checked against git; undo scripts in `supabase/rollbacks/`.
 Rolled-back production test 08/12: 38/38 PASS (`CLAUDE.md` "Current state"). The 0072-0108 history repair is still pending, so

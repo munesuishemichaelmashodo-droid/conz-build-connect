@@ -22,6 +22,9 @@
 >   reference skips a number). Payment review: `docs/security/PAYMENT-SECURITY-REVIEW-2026-12-08.md` (no critical/high; M1 = block top-ups
 >   during an open closure). Still open: 0072-0108 history repair (owner, SQL editor), three duplicate profile policies, backup secrets
 >   `PROD_DATABASE_URL`/`BACKUP_PASSPHRASE`, second owner's authenticator then the switch. Checklist: `docs/release/RELEASE-CLOSURE-2026-11-27.md`.
+> - **0196 closure_topup_guard is LIVE** (08/12, recorded `20261208100000`, PR #169): a paid Paynow top-up no longer blocks closure/deletion;
+>   no top-ups while a closure is open; refund capped at the request amount and at credit bought; refund destination super-admin only;
+>   anon has no SELECT on wallet tables. If 0171/0173 are ever applied, re-run 0196's `account_deletion_blockers` afterwards.
 > - **0178, 0179, 0180 are LIVE** (26/11, recorded `20261126100000/110000/120000`; app PR #148, 0180 is the follow-up fix): safety report categories, agreement payment
 >   terms, deposit/balance/full payment stages (statements only, never proof). Wallet has no withdrawals. Report: `docs/release/MVP-FINALISATION-2026-11-26.md`.
 >   Null-safety: `uid in (customer_id, driver_id)` is NULL when driver_id is null; wrap party checks in `coalesce(..., false)`.

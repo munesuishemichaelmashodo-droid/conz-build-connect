@@ -56,7 +56,7 @@ super admin's own action or a Paynow-signed message.
 - The "10 unfinished top-ups per hour" cap is a count then insert, so parallel calls can pass it slightly. Rate limiting only;
   no money effect.
 
-## Fixes (08/12, branch `security/closure-topup-guard`, migration 0196, NOT applied yet)
+## Fixes (08/12, PR #169, migration 0196: LIVE 08/12, rolled-back production probe 9/9 PASS)
 
 | Finding | Fix | Test |
 | --- | --- | --- |
