@@ -84,7 +84,7 @@ export function ClosureRefundCard({ userId }: { userId: string }) {
         <p>
           You asked to close your account. Con Z will send back your unused purchased Commission
           Credit ({money(d.balance)}) and tell you the transaction reference. Promotional credit is
-          not refunded. You cannot send offers until this is finished or cancelled.
+          not refunded. You cannot send offers or top up until this is finished or cancelled.
         </p>
         <Button
           size="sm"
